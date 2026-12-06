@@ -911,6 +911,9 @@ int apple_sftl_rotate_vfl(struct apple_sftl *sftl, const struct apple_sftl_vfl_o
 		goto out;
 	cold->ppn = sftl->ppn;
 	cold->geo = sftl->geo;
+	cold->lpp = sftl->lpp;
+	cold->psize = sftl->psize;
+	cold->osize = sftl->osize;
 	cold->page = sftl->page;
 	ret = sftl_vfl(cold);
 	if (ret)
@@ -3272,7 +3275,8 @@ int apple_sftl_write(struct apple_sftl *sftl, u32 logical_page,
 	unsigned int chunk;
 	int ret;
 
-	if (!sftl || !data || !count || count > 4 || logical_page >= sftl->geo->disk_pages ||
+	if (!sftl || !data || !count || count > sftl->lpp ||
+	    logical_page >= sftl->geo->disk_pages ||
 	    count > sftl->geo->disk_pages - logical_page)
 		return -EINVAL;
 	/* The append path is written for four chunks a page. */
@@ -3320,6 +3324,7 @@ EXPORT_SYMBOL_GPL(apple_sftl_flush);
 void apple_sftl_get_info(struct apple_sftl *sftl, struct apple_sftl_info *info)
 {
 	info->read_only = sftl->vfl_degraded || sftl->context_degraded || !sftl->geo->writer;
+	info->lpp = sftl->lpp;
 	info->logical_pages = sftl->geo->lpages;
 	info->disk_pages = sftl->geo->disk_pages;
 	info->nr_runs = sftl->nr_runs;
